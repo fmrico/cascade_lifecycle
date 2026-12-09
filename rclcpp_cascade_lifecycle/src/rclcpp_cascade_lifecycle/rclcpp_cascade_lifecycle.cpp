@@ -51,6 +51,12 @@ CascadeLifecycleNode::CascadeLifecycleNode(
   declare_parameter("allow_duplicate_names", allow_duplicate_names_);
   get_parameter("allow_duplicate_names", allow_duplicate_names_);
 
+  // Durable, so a node that appears later still gets the activations already published. A
+  // keep-last history, as intra-process communication does not accept keep-all: the depth is the
+  // most activations kept for it
+  const auto durable_activations_qos =
+    rclcpp::QoS(rclcpp::KeepLast(1000)).transient_local().reliable();
+
   if (!allow_duplicate_names_) {
     activations_pub_ = create_publisher<cascade_lifecycle_msgs::msg::Activation>(
       "cascade_lifecycle_activations", 100);
@@ -60,12 +66,10 @@ CascadeLifecycleNode::CascadeLifecycleNode(
       std::bind(&CascadeLifecycleNode::activations_callback, this, _1));
   } else {
     activations_pub_ = create_publisher<cascade_lifecycle_msgs::msg::Activation>(
-      "cascade_lifecycle_activations",
-      rclcpp::QoS(1000).keep_all().transient_local().reliable());
+      "cascade_lifecycle_activations", durable_activations_qos);
 
     activations_sub_ = create_subscription<cascade_lifecycle_msgs::msg::Activation>(
-      "cascade_lifecycle_activations",
-      rclcpp::QoS(1000).keep_all().transient_local().reliable(),
+      "cascade_lifecycle_activations", durable_activations_qos,
       std::bind(&CascadeLifecycleNode::activations_callback, this, _1));
   }
 
