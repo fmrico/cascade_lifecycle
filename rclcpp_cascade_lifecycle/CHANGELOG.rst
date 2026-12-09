@@ -2,6 +2,10 @@
 Changelog for package rclcpp_cascade_lifecycle
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* The durable activations topic (duplicate names allowed, the default) uses a keep-last history of depth 1000 instead of keep-all, as intra-process communication does not accept keep-all: a ``CascadeLifecycleNode`` can now be created with ``use_intra_process_comms``.
+
 2.0.7 (2026-10-21)
 ------------------
 * One version for Humble, Jazzy, Kilted and Lyrical. On Humble (from 1.1.0) the API does not change, but the class layout does: rebuild what was built against 1.1.0
